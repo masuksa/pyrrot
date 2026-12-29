@@ -3,7 +3,7 @@ This module handles wallpaper metadata.
 """
 
 import json
-from os.path import exists
+from os.path import isfile
 from typing import Dict, List, Tuple
 import random
 from pyrrot_wallpaper.config import SelectionMode, WallpaperConfig
@@ -24,7 +24,7 @@ class WallpaperMetadata():
             self.metadata = extracted_metadata
             metadata_validity = self.is_infofile_valid()
             if not metadata_validity[0]:
-                raise Exception(metadata_validity[1])
+                raise ValueError(metadata_validity[1])
 
     def get_wallpapers_with_colours(self, colours: List[str]) -> List[Dict]:
         """
@@ -69,14 +69,14 @@ class WallpaperMetadata():
         if not(isinstance(self.metadata, list)) or len(self.metadata) == 0:
             return False, "Error: The info file does not contain any image !"
         for picture in self.metadata:
-            if not "name" in picture:
+            if not isinstance(picture, dict) or "name" not in picture:
                 return False, f"Error: Picture {str(picture)} has no name !"
-            if "file" not in picture:
+            if not isinstance(picture.get("file"), str) or not picture["file"]:
                 return False, f"Error: Picture \"{picture['name']}\": no \"file\" is defined !"
             imagefile = self.image_directory + "/" + picture["file"]
-            if not exists(imagefile):
+            if not isfile(imagefile):
                 return False, \
-                f"Error: Picture \"{picture['name']}\": file {imagefile} does not exist"
+                f"Error: Picture \"{picture['name']}\": {imagefile} is not a file"
         return True, ""
 
     def wallpaper_selection_list(self, wallpaper_config: WallpaperConfig) -> List:
