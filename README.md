@@ -24,6 +24,12 @@ It requires `wallpaper.py`.
 3. Setup a systemd task for the mpd part (optional). See the `mpd-wallpaper.service.example`.
  Of course if you prefer not to run the scripts with cron or systemd, you're free to use them as you want.
 
+### Validate a wallpaper list
+
+Run `pyrrot --validate path/to/infos.json` to check the JSON and all referenced image files without loading your configuration or changing the wallpaper.
+Image paths are relative to the directory containing the JSON file.
+The command exits with status 0 on success or prints the first error to stderr and exits with status 1.
+
 ## Prerequisites
 
 Python 3.7 for the mpd script, Python 3.5 for the wallpaper.py, pywal and either feh and i3wm or Sway.

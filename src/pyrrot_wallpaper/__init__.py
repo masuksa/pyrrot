@@ -10,14 +10,29 @@ It is currently in the process of being cleaned and refactored.
 # * If the song is paused (for more than x seconds), use a "normal" wallpaper
 # * CONFIG_FILE override
 
+import argparse
 import sys
-from os.path import expanduser, dirname
+from os.path import abspath, expanduser, dirname
 
 from pyrrot_wallpaper.wallpaper_metadata import WallpaperMetadata
 from pyrrot_wallpaper.config import SelectionMode, WallpaperConfig
 from pyrrot_wallpaper.wallpaper_setter import WallpaperSetter
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Set a wallpaper or check its metadata.")
+    parser.add_argument("--validate", metavar="FILE",
+                        help="check an infos.json file without changing the wallpaper")
+    args = parser.parse_args(argv)
+    if args.validate is not None:
+        filename = abspath(expanduser(args.validate))
+        try:
+            WallpaperMetadata(dirname(filename), filename)
+        except (OSError, ValueError) as error:
+            print(f"{filename}: {error}", file=sys.stderr)
+            return 1
+        print(f"{filename} is valid.")
+        return 0
+
     wallpaper_config = WallpaperConfig(expanduser("~") + "/.config/pyrrot/pyrrot.config")
 
     if wallpaper_config.debug:
